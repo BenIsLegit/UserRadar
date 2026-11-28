@@ -1,4 +1,5 @@
 import { findByProps } from "@webpack"
+import { IconUtils } from "@webpack/common"
 
 export function trunc(s: string, max: number) {
     return max > 0 && s.length > max ? s.slice(0, max) + "…" : s
@@ -9,7 +10,19 @@ export function jumpTo(guildId?: string, channelId?: string, msgId?: string) {
     if (channelId) findByProps("selectChannel")?.selectChannel({ guildId: guildId ?? "@me", channelId, messageId: msgId })
 }
 
+// what the user looks like right now. goes through IconUtils so plugins that swap
+// avatars (UserPFP) are respected, falls back to the raw cdn url if discord's helper breaks
 export function avatarUrl(id: string, hash?: string | null, size = 80): string {
+    try {
+        const url = IconUtils.getUserAvatarURL({ id, avatar: hash ?? null } as any, true, size)
+        if (url) return url
+    } catch { }
+    return cdnAvatarUrl(id, hash, size)
+}
+
+// the real discord avatar for one exact hash. avatar change logs need this so the
+// old and new picture stay the real ones even when a local override is set
+export function cdnAvatarUrl(id: string, hash?: string | null, size = 80): string {
     try {
         if (hash) return `https://cdn.discordapp.com/avatars/${id}/${hash}.${hash.startsWith("a_") ? "gif" : "webp"}?size=${size}`
         let i = 0

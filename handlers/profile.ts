@@ -9,7 +9,7 @@ import { runtime } from "../runtime"
 import { sweepStaleSessions } from "../sessions"
 import { settings } from "../settings"
 import { camelize, getWatchlist, isWatched, log } from "../store"
-import { avatarUrl, sleep } from "../utils"
+import { avatarUrl, cdnAvatarUrl, sleep } from "../utils"
 
 export function checkProfileChanged(uid: string, fresh: any) {
     if (!isWatched(settings, uid)) return
@@ -25,8 +25,8 @@ export function checkProfileChanged(uid: string, fresh: any) {
     if (newAvatar !== oldAvatar) {
         if (isFeatureOn(uid, "avatar", "globalAvatar")) {
             const dn = labeledName(uid, fresh.user)
-            const oldAvatarUrl = oldAvatar ? avatarUrl(uid, oldAvatar, 256) : null
-            const newAvatarUrl = newAvatar ? avatarUrl(uid, newAvatar, 256) : null
+            const oldAvatarUrl = oldAvatar ? cdnAvatarUrl(uid, oldAvatar, 256) : null
+            const newAvatarUrl = newAvatar ? cdnAvatarUrl(uid, newAvatar, 256) : null
             notify({
                 _uid: uid,
                 title: newAvatar ? `${dn} changed their avatar` : `${dn} removed their avatar`,
